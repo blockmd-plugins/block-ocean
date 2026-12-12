@@ -40,6 +40,11 @@
         "file": "themes/ocean-coast.json"
       },
       {
+        "id": "ocean-salt",
+        "title": { "zh": "海盐蓝", "en": "Sea Salt Blue" },
+        "file": "themes/ocean-salt.json"
+      },
+      {
         "id": "ocean-blue",
         "title": {
           "zh": "海洋蓝",

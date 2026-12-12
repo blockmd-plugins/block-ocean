@@ -62,6 +62,12 @@ jobs:
             if (id === 'ocean-coast') {
               assert.equal(skin.shell_style, 'glass');
               assert(!skin.light && !skin.dark && !skin.surfaces && !skin.chrome_dark);
+            } else if (id === 'ocean-salt') {
+              for (const palette of [skin.light, skin.dark]) {
+                assert(palette.Paper && palette.Sidebar && palette.Text && !palette.Accent);
+              }
+              assert.deepEqual(JSON.parse(read('themes/ocean-salt.ui.json')), JSON.parse(read('themes/ocean-coast.ui.json')));
+              assert(JSON.parse(read('themes/ocean.scene.json')).layers.length);
             } else {
               for (const colors of [skin.light, skin.dark]) {
                 assert(colors.Accent && colors.Paper && colors.Text);
