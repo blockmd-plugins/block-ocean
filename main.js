@@ -6,14 +6,14 @@ const copy = {
   zh: {
     title: '海洋', style: '主题样式', coast: '搭配海景', plain: '纯色海洋',
     accent: '强调色', colors: ['海洋蓝', '青野绿', '陶土橙'],
-    appearance: '外观与字体', choose: '界面主题选「海洋」',
+    appearance: '外观与字体', choose: '界面配色选「海盐蓝」',
     sidebar: '侧栏装饰动画', motion: '简约或舒缓',
     apply: '应用海洋', failed: '无法切换主题，请重试。',
   },
   en: {
     title: 'Ocean', style: 'Style', coast: 'With scenery', plain: 'Colors only',
     accent: 'Accent color', colors: ['Ocean', 'Meadow', 'Clay'],
-    appearance: 'Appearance & Fonts', choose: 'Set Theme to Ocean',
+    appearance: 'Appearance & Fonts', choose: 'Color palette > Sea Salt Blue',
     sidebar: 'Sidebar Decoration', motion: 'Minimal or Calm',
     apply: 'Apply Ocean', failed: 'Could not apply Ocean. Please try again.',
   },
