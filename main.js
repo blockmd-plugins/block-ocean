@@ -7,19 +7,24 @@ const copy = {
     title: '海洋', style: '主题样式', coast: '搭配海景', plain: '纯色海洋',
     accent: '强调色', colors: ['海洋蓝', '青野绿', '陶土橙'],
     appearance: '外观与字体', choose: '界面配色选「海盐蓝」',
+    controls: '插件管理', elements: '当前主题的界面元素',
     sidebar: '侧栏装饰动画', motion: '简约或舒缓',
+    blocked: '请在「插件管理 → 主题」中开启海洋，选择「优先使用」。',
     apply: '应用海洋', failed: '无法切换主题，请重试。',
   },
   en: {
     title: 'Ocean', style: 'Style', coast: 'With scenery', plain: 'Colors only',
     accent: 'Accent color', colors: ['Ocean', 'Meadow', 'Clay'],
     appearance: 'Appearance & Fonts', choose: 'Color palette > Sea Salt Blue',
+    controls: 'Plugin Controls', elements: 'Active theme elements',
     sidebar: 'Sidebar Decoration', motion: 'Minimal or Calm',
+    blocked: 'In Plugin Controls > Themes, enable Ocean and select Prefer.',
     apply: 'Apply Ocean', failed: 'Could not apply Ocean. Please try again.',
   },
 };
 let t = copy.zh;
 let color = COLORS[0];
+let supportsElements = false;
 
 function setLocale(locale) {
   t = String(locale).toLowerCase().startsWith('en') ? copy.en : copy.zh;
@@ -27,13 +32,14 @@ function setLocale(locale) {
 
 function currentSkin() {
   const skin = callHost('host.ui.theme_skin_state', {});
+  supportsElements = skin.ui_version >= 1;
   if (COLORS.includes(skin.id)) color = skin.id;
   return skin;
 }
 
 function apply(id) {
   const skin = callHost('host.ui.set_theme_skin', { id, enabled: true });
-  if (COLORS.includes(skin.id)) color = skin.id;
+  if (skin.enabled && COLORS.includes(skin.id)) color = skin.id;
   return skin;
 }
 
@@ -46,7 +52,7 @@ function settings(skin, status = '') {
   }];
   if (scenic) {
     items.push({ kind: 'kv', rows: [
-      { label: t.appearance, value: t.choose },
+      supportsElements ? { label: t.controls, value: t.elements } : { label: t.appearance, value: t.choose },
       { label: t.sidebar, value: t.motion },
     ] });
   } else {
@@ -81,7 +87,8 @@ serve((method, params = {}) => {
       const next = plain ? (COLORS.includes(values.color) ? values.color : color) : COAST;
       if (next === skin.id) return settings(skin);
       try {
-        return settings(apply(next));
+        const updated = apply(next);
+        return updated.enabled ? settings(updated) : settings(skin, t.blocked);
       } catch {
         return settings(skin, t.failed);
       }
@@ -90,7 +97,9 @@ serve((method, params = {}) => {
       const skin = currentSkin();
       if (params.action_id === 'apply') {
         try {
-          return { ok: true, ...settings(apply(skin.id)) };
+          const updated = apply(skin.id);
+          if (!updated.enabled) return { ok: false, ...settings(skin, t.blocked) };
+          return { ok: true, ...settings(updated) };
         } catch {
           return { ok: false, status: t.failed, ...settings(skin, t.failed) };
         }

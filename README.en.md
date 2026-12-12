@@ -4,12 +4,14 @@ Choose a style under **Settings > Installed > Ocean**. Both styles follow Block'
 
 ## With scenery
 
-This default keeps your current palette and accent. In **Settings > Appearance & Fonts**, set **Color palette** to **Sea Salt Blue**. Close the active note to see the black cat and lighthouse. Set **Sidebar Decoration** to **Minimal** or **Calm** for the animated coast.
+This default keeps your current palette and accent. Close the last note to see the black cat and lighthouse. Choose **Start Writing** to jump straight into the body of a draft. You can also search notes or open AI Agent. Turning off AI removes its shortcut.
 
-Block supplies the illustrations, sidebar scenery and writing shortcuts. Some older versions call this setting **Theme > Ocean**. If neither option appears, use Colors only.
+Under **Settings > Plugin Controls > Active theme elements**, toggle product icons, empty state illustrations, sidebar decoration and start page actions independently. Turning off start page actions brings back the title field. Ocean uses a pen nib for writing and a moon and star for Tarot. Your custom file icons stay in place.
+
+Set **Appearance & Fonts > Sidebar Decoration** to **Minimal** or **Calm** to see the waves. On older clients without these theme controls, select **Color palette > Sea Salt Blue** or **Theme > Ocean**.
 
 ## Colors only
 
 Ocean manages the palette and keeps the standard empty page. Choose Ocean, Meadow or Clay in the plugin to change links, text selections and icon highlights. Switch back to With scenery to restore your previous palette and accent.
 
-Both styles use the glass shell, add a fine border and save feedback to Quick Note, and show progress while AI writes. Ocean changes appearance without reading notes. Block uses one theme plugin at a time. Click **Apply Ocean** to return after using another theme.
+Both styles use the glass shell, add a fine border and save feedback to Quick Note, and show progress while AI writes. Ocean changes appearance without reading notes. Block uses one theme plugin at a time. If another theme is preferred, choose **Prefer** for Ocean under **Plugin Controls > Themes**.

@@ -11,8 +11,8 @@
   "author": "Block Community",
   "repo": "blockmd-plugins/block-ocean",
   "summary": {
-    "zh": "搭配内置海景，或用纯色海洋安静写作。浅色和深色随外观切换，支持海洋蓝、青野绿和陶土橙。",
-    "en": "Pair with the built-in coast or write on a plain page. Light and dark palettes come in Ocean, Meadow and Clay."
+    "zh": "让黑猫陪你看海。昼夜插画、侧栏海浪和空白页操作可单独开关，也可选海洋蓝、青野绿或陶土橙的纯色样式。",
+    "en": "Write by the sea with a black cat. Toggle day and night art, waves and start page actions, or choose a plain Ocean, Meadow or Clay palette."
   },
   "entry": {
     "js": "main.js"
@@ -22,8 +22,8 @@
   ],
   "permission_reasons": {
     "ui:appearance": {
-      "zh": "切换昼夜配色，调整快速笔记的边框和 AI 生成进度的颜色。",
-      "en": "Apply light and dark palettes and style the Quick Note border and AI progress indicator."
+      "zh": "切换昼夜配色、图标、插画和侧栏装饰，调整空白页操作、快速笔记和 AI 进度外观。",
+      "en": "Apply colors, icons, illustrations, sidebar scenery and start page actions, and style Quick Note and AI progress."
     }
   },
   "surfaces": [
