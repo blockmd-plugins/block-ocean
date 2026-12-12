@@ -1,0 +1,89 @@
+name: Daily Release
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: plugin-release
+  cancel-in-progress: true
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Prepare Ocean
+        id: plan
+        run: |
+          set -euo pipefail
+          previous=$(git tag --list 'v[0-9]*' --sort=-v:refname | head -n 1)
+          range=HEAD
+          if [[ -n "$previous" ]]; then
+            if git diff --quiet "$previous" HEAD -- manifest.json main.js themes store README.md README.en.md; then
+              exit 0
+            fi
+            range="$previous..HEAD"
+          fi
+          git log --no-merges --reverse --format='- %s (`%h`)' "$range" > release-notes.md
+          pkg=dist/block-ocean
+          mkdir -p "$pkg"
+          git archive HEAD -- manifest.json main.js README.md README.en.md themes store | tar -xf - -C "$pkg"
+          node --input-type=module --check < "$pkg/main.js"
+          version=$(node -p 'require("./manifest.json").version.split(".").slice(0, 2).join(".")').$(git rev-list --count HEAD)
+          VERSION="$version" node --input-type=module - <<'NODE'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          process.chdir('dist/block-ocean');
+          const read = file => fs.readFileSync(file, 'utf8');
+          const m = JSON.parse(read('manifest.json'));
+          assert.equal(m.repo, process.env.GITHUB_REPOSITORY);
+          assert.equal(m.id, 'block-ocean');
+          assert.match(read('README.md'), /\p{Script=Han}/u);
+          assert.doesNotMatch(read('README.en.md'), /\p{Script=Han}/u);
+          for (const text of [m.name, m.summary, ...Object.values(m.permission_reasons ?? {})]) {
+            assert(text.zh.trim() && text.en.trim());
+            assert.doesNotMatch(text.en, /\p{Script=Han}/u);
+          }
+          for (const {id, file, title} of m.contributes.themes) {
+            const skin = JSON.parse(read(file));
+            assert.equal(skin.id, id);
+            assert(title.zh && title.en);
+            if (id === 'ocean-coast') {
+              assert.equal(skin.shell_style, 'glass');
+              assert(!skin.light && !skin.dark && !skin.surfaces && !skin.chrome_dark);
+            } else {
+              for (const colors of [skin.light, skin.dark]) {
+                assert(colors.Accent && colors.Paper && colors.Text);
+                for (const color of Object.values(colors)) assert.match(color, /^#[\da-f]{6}([\da-f]{2})?$/i);
+              }
+            }
+          }
+          m.version = process.env.VERSION;
+          fs.writeFileSync('manifest.json', JSON.stringify(m, null, 2) + '\n');
+          NODE
+          tar -czf "block-ocean-v$version.tar.gz" -C dist block-ocean
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Write release notes
+        if: steps.plan.outputs.version != ''
+        run: node .github/scripts/release-notes.mjs release-notes.md
+
+      - name: Publish Ocean
+        if: steps.plan.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          gh release create "v$VERSION" "block-ocean-v$VERSION.tar.gz" \
+            --target "$GITHUB_SHA" --title "Ocean $VERSION" --notes-file release-notes.md --latest
