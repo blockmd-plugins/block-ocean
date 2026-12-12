@@ -55,25 +55,17 @@ jobs:
             assert(text.zh.trim() && text.en.trim());
             assert.doesNotMatch(text.en, /\p{Script=Han}/u);
           }
+          assert.deepEqual(m.contributes.themes.map(t => t.id), ['ocean-salt']);
           for (const {id, file, title} of m.contributes.themes) {
             const skin = JSON.parse(read(file));
             assert.equal(skin.id, id);
             assert(title.zh && title.en);
-            if (id === 'ocean-coast') {
-              assert.equal(skin.shell_style, 'glass');
-              assert(!skin.light && !skin.dark && !skin.surfaces && !skin.chrome_dark);
-            } else if (id === 'ocean-salt') {
-              for (const palette of [skin.light, skin.dark]) {
-                assert(palette.Paper && palette.Sidebar && palette.Text && !palette.Accent);
-              }
-              assert.deepEqual(JSON.parse(read('themes/ocean-salt.ui.json')), JSON.parse(read('themes/ocean-coast.ui.json')));
-              assert(JSON.parse(read('themes/ocean.scene.json')).layers.length);
-            } else {
-              for (const colors of [skin.light, skin.dark]) {
-                assert(colors.Accent && colors.Paper && colors.Text);
-                for (const color of Object.values(colors)) assert.match(color, /^#[\da-f]{6}([\da-f]{2})?$/i);
-              }
+            for (const palette of [skin.light, skin.dark]) {
+              assert(palette.Paper && palette.Sidebar && palette.Text && !palette.Accent);
+              for (const color of Object.values(palette)) assert.match(color, /^#[\da-f]{6}([\da-f]{2})?$/i);
             }
+            assert.equal(JSON.parse(read('themes/ocean-salt.ui.json')).sidebar.scene, 'ocean');
+            assert(JSON.parse(read('themes/ocean.scene.json')).layers.length);
           }
           m.version = process.env.VERSION;
           fs.writeFileSync('manifest.json', JSON.stringify(m, null, 2) + '\n');
