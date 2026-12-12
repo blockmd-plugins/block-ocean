@@ -34,17 +34,32 @@ function setLocale(locale) {
   t = String(locale).toLowerCase().startsWith('en') ? copy.en : copy.zh;
 }
 
-function currentSkin() {
+function currentSkin(initial = false) {
   const skin = callHost('host.ui.theme_skin_state', {});
   uiVersion = skin.ui_version || 0;
+  if (initial) loadChoices();
   if (skin.id === COAST || skin.id === SALT) coast = skin.id;
   if (COLORS.includes(skin.id)) color = skin.id;
   return skin;
 }
 
+function loadChoices() {
+  try {
+    const saved = callHost('host.storage.get', { key: 'choices' })?.value;
+    if (saved?.coast === SALT && uiVersion >= 2) coast = SALT;
+    if (COLORS.includes(saved?.color)) color = saved.color;
+  } catch { /* Older hosts can keep the active preset alone. */ }
+}
+
 function apply(id) {
   const skin = callHost('host.ui.set_theme_skin', { id, enabled: true });
-  if (skin.enabled && COLORS.includes(skin.id)) color = skin.id;
+  if (skin.enabled) {
+    if (COLORS.includes(skin.id)) color = skin.id;
+    if (skin.id === COAST || skin.id === SALT) coast = skin.id;
+    try {
+      callHost('host.storage.set', { key: 'choices', value: { coast, color } });
+    } catch { /* The selected theme still works without persistent storage. */ }
+  }
   return skin;
 }
 
@@ -85,7 +100,7 @@ serve((method, params = {}) => {
   switch (method) {
     case 'plugin.initialize': {
       setLocale(params.locale);
-      const skin = currentSkin();
+      const skin = currentSkin(true);
       // Block retains the preset ID when a disabled plugin is enabled again.
       if (!skin.enabled) apply(skin.id || COAST);
       return { ready: true };
