@@ -69,8 +69,8 @@ serve((method, params = {}) => {
     case 'plugin.initialize': {
       setLocale(params.locale);
       const skin = currentSkin();
-      // Block restores the active skin at startup. Leave another plugin's choice alone.
-      if (!skin.enabled && !skin.skin_id) apply(COAST);
+      // Block retains the preset ID when a disabled plugin is enabled again.
+      if (!skin.enabled) apply(skin.id || COAST);
       return { ready: true };
     }
     case 'plugin.render': {
