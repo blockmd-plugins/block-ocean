@@ -29,16 +29,18 @@ jobs:
           set -euo pipefail
           previous=$(git tag --list 'v[0-9]*' --sort=-v:refname | head -n 1)
           range=HEAD
-          if [[ -n "$previous" ]]; then
-            if git diff --quiet "$previous" HEAD -- manifest.json main.js themes store README.md README.en.md; then
+          if [[ -n "$previous" && "${{ github.event_name }}" != "workflow_dispatch" ]]; then
+            if git diff --quiet "$previous" HEAD -- manifest.json main.js themes store assets README.md README.en.md; then
               exit 0
             fi
+          fi
+          if [[ -n "$previous" ]]; then
             range="$previous..HEAD"
           fi
           git log --no-merges --reverse --format='- %s (`%h`)' "$range" > release-notes.md
           pkg=dist/block-ocean
           mkdir -p "$pkg"
-          git archive HEAD -- manifest.json main.js README.md README.en.md themes store | tar -xf - -C "$pkg"
+          git archive HEAD -- manifest.json main.js README.md README.en.md themes store assets | tar -xf - -C "$pkg"
           node --input-type=module --check < "$pkg/main.js"
           version=$(node -p 'require("./manifest.json").version.split(".").slice(0, 2).join(".")').$(git rev-list --count HEAD)
           VERSION="$version" node --input-type=module - <<'NODE'
