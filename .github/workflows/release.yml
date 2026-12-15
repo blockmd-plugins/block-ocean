@@ -29,7 +29,7 @@ jobs:
           set -euo pipefail
           previous=$(git tag --list 'v[0-9]*' --sort=-v:refname | head -n 1)
           range=HEAD
-          if [[ -n "$previous" && "${{ github.event_name }}" != "workflow_dispatch" ]]; then
+          if [[ -n "$previous" ]]; then
             if git diff --quiet "$previous" HEAD -- manifest.json main.js themes store assets README.md README.en.md; then
               exit 0
             fi
@@ -75,9 +75,30 @@ jobs:
           tar -czf "block-ocean-v$version.tar.gz" -C dist block-ocean
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - name: Write release notes
+      - name: Restore generated notes
         if: steps.plan.outputs.version != ''
-        run: node .github/scripts/release-notes.mjs release-notes.md
+        uses: actions/cache/restore@v4
+        id: notes_cache
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/plugin-notes.json
+          key: plugin-notes-v1-${{ github.sha }}
+          restore-keys: plugin-notes-v1-
+      - name: Assemble bilingual release notes
+        if: steps.plan.outputs.version != ''
+        env:
+          PLUGIN_NOTES_CACHE: ${{ runner.temp }}/plugin-notes.json
+        run: |
+          node .github/scripts/release-notes.mjs release-notes.md
+          cat release-notes.md >> "$GITHUB_STEP_SUMMARY"
+          if [ -s "$PLUGIN_NOTES_CACHE" ]; then echo 'notes_ready=yes' >> "$GITHUB_ENV"; fi
+      - name: Save generated notes for retries
+        if: env.notes_ready == 'yes' && steps.notes_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/plugin-notes.json
+          key: plugin-notes-v1-${{ github.sha }}
 
       - name: Publish Ocean
         if: steps.plan.outputs.version != ''
